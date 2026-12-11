@@ -1,38 +1,41 @@
-import math
-
+from math import inf
 
 def alphabeta_max(current_game):
-    #add code here for alpha-beta
-    pass
+    return maximin(current_game, -inf, inf)
+
 
 def alphabeta_min(current_game):
-    #add code here for alpha-beta
-    pass
+    return minimax(current_game, -inf, inf)
 
 
-def maximin(current_game):
+def maximin(current_game, alpha=-inf, beta=inf):
     if current_game.is_terminal():
         return current_game.get_score(), None
-    v = -math.inf
-    moves = current_game.get_moves()
-    for move in moves:
-        mx, next_move = minimax(move)
-        if v < mx:
-            v = mx
-            best_move = move
-        #add code here for alpha-beta algorithm
-    return v, best_move
+
+    value = -inf
+    best_move = None
+    for move in current_game.get_moves():
+        score, _ = minimax(move, alpha, beta)
+        if best_move is None or score > value:
+            value, best_move = score, move
+        alpha = max(alpha, value)
+        if alpha >= beta:
+            return value, None
+    return value, best_move
 
 
-def minimax(current_game):
+
+def minimax(current_game, alpha=-inf, beta=inf):
     if current_game.is_terminal():
         return current_game.get_score(), None
-    v = math.inf
-    moves = current_game.get_moves()
-    for move in moves:
-        mx, next_move = maximin(move)
-        if v > mx:
-            v = mx
-            best_move = move
-        #add code here for alpha-beta algorithm
-    return v, best_move
+
+    value = inf
+    best_move = None
+    for move in current_game.get_moves():
+        score, _ = maximin(move, alpha, beta)
+        if best_move is None or score < value:
+            value, best_move = score, move
+        beta = min(beta, value)
+        if alpha >= beta:
+            return value, None
+    return value, best_move

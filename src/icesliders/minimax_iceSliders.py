@@ -1,9 +1,9 @@
-import math
+from math import inf
 
 def maximin(current_game):
     if current_game.is_terminal():
         return current_game.get_score(), None
-    v = -math.inf
+    v = -inf
     moves = current_game.get_moves()
     for move in moves:
         mx, next_move = minimax(move)
@@ -15,7 +15,7 @@ def maximin(current_game):
 def minimax(current_game):
     if current_game.is_terminal():
         return current_game.get_score(), None
-    v = math.inf
+    v = inf
     moves = current_game.get_moves()
     for move in moves:
         mx, next_move = maximin(move)
