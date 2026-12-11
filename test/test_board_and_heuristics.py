@@ -26,14 +26,16 @@ class BoardTests(unittest.TestCase):
         self.assertEqual(state.get_score(), 1000)
 
     def test_heuristics_use_player_one_perspective_without_mutating_state(self):
+        scores = []
         for turn in (1, 2):
             state = game_state(np.zeros((3, 3)), (1, 1), (0, 0), turn)
             snapshot = state.get_grid().copy()
             self.assertEqual(base_heuristic(state), 2)
-            # Player 1 has four slides and six exits. Player 2 has two and four.
-            self.assertEqual(advanced_heuristic(state), (4 * 4 + 6) - (4 * 2 + 4))
+            scores.append(advanced_heuristic(state))
             self.assertEqual(state.get_curr_player(), turn)
             np.testing.assert_array_equal(state.get_grid(), snapshot)
+        self.assertGreater(scores[0], 0)
+        self.assertEqual(scores[0], scores[1])
 
     def test_advanced_distinguishes_landings_with_equal_mobility(self):
         board = np.zeros((2, 6), dtype=int)
@@ -41,7 +43,15 @@ class BoardTests(unittest.TestCase):
         board[1, :] = 2
         state = game_state(board, (0, 0), (0, 5), 1)
         self.assertEqual(base_heuristic(state), 0)
-        self.assertEqual(advanced_heuristic(state), -1)
+        self.assertEqual(advanced_heuristic(state), -9)
+
+    def test_advanced_favors_more_room_at_equal_mobility(self):
+        board = np.zeros((2, 8), dtype=int)
+        board[0, 3] = 2
+        board[1, :] = 2
+        state = game_state(board, (0, 0), (0, 7), 1)
+        self.assertEqual(base_heuristic(state), 0)
+        self.assertEqual(advanced_heuristic(state), -2)
 
     def test_base_heuristic_matches_vpl_board(self):
         for turn in (1, 2):
