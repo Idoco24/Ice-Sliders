@@ -1,8 +1,22 @@
 import numpy as np
-import minimax_iceSliders
-import alpha_beta_iceSliders, heuristic_alpha_beta_iceSliders, heuristics
-from game_state import game_state
-from player_agent import player_agent, player_agent_heuristics
+from numpy.f2py import main
+
+try:
+    from . import (
+        alpha_beta_iceSliders,
+        heuristic_alpha_beta_iceSliders,
+        heuristics,
+        minimax_iceSliders,
+    )
+    from .game_state import game_state
+    from .player_agent import player_agent, player_agent_heuristics
+except ImportError:
+    import alpha_beta_iceSliders
+    import heuristic_alpha_beta_iceSliders
+    import heuristics
+    import minimax_iceSliders
+    from game_state import game_state
+    from player_agent import player_agent, player_agent_heuristics
 
 
 def print_current_state(curr_state, player_turn):
@@ -76,8 +90,24 @@ def play_with_advanced_heuristics():
     play_iceSliders(player_1, player_2, init_state)
 
 
+def start_demo(demos=None) -> None:
+    """Run selected demos; run all four demos when no selection is provided."""
+    demo_functions = (
+        ("minimax", "Minimax", play_with_minimax),
+        ("alphabeta", "Alpha-beta", play_with_alpha_beta),
+        ("heuristics", "Base heuristic", play_with_heuristics),
+        ("adv-heuristics", "Advanced heuristic", play_with_advanced_heuristics),
+    )
+    all_demos = tuple(entry[0] for entry in demo_functions)
+    selected = tuple(demos) if demos else all_demos
+
+    for demo in selected:
+        entry = next((entry for entry in demo_functions if entry[0] == demo), None)
+        if entry is None:
+            raise ValueError(f"Unknown demo: {demo}")
+        demo_name, name, run_demo = entry
+        print(f"\n=== Demo {demo_name}: {name} ===")
+        run_demo()
+
 if __name__ == '__main__':
-    play_with_minimax()
-    # play_with_alpha_beta()
-    # play_with_heuristics()
-    # play_with_advanced_heuristics()
+    start_demo()

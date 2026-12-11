@@ -1,15 +1,17 @@
 import io
 import sys
 import unittest
+from unittest.mock import Mock, patch
 from contextlib import redirect_stdout
 from itertools import permutations, product
 from pathlib import Path
-from unittest.mock import Mock
 
 import numpy as np
 
 # The supplied game engine imports sibling modules as a standalone script.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src" / "icesliders"))
+import icesliders
+import game_engine
 import alpha_beta_iceSliders as exact
 import heuristic_alpha_beta_iceSliders as limited
 import minimax_iceSliders as reference
@@ -20,6 +22,20 @@ from player_agent import player_agent, player_agent_heuristics
 
 
 class SearchTests(unittest.TestCase):
+    def test_demo_entrypoint_arguments_select_one_or_more_demos(self):
+        with patch("icesliders.game_engine.start_demo") as start_demo:
+            icesliders.main([])
+            start_demo.assert_called_once_with(None)
+            icesliders.main(["--alphabeta", "--adv-heuristics"])
+            start_demo.assert_called_with(["alphabeta", "adv-heuristics"])
+
+    def test_start_demo_runs_selected_functions_in_order(self):
+        with patch.object(game_engine, "play_with_minimax") as minimax, \
+             patch.object(game_engine, "play_with_heuristics") as heuristic:
+            game_engine.start_demo(["minimax", "heuristics"])
+            minimax.assert_called_once_with()
+            heuristic.assert_called_once_with()
+
     def test_all_starting_pairs_on_two_by_three_board(self):
         squares = product(range(2), range(3))
         for first, second in permutations(squares, 2):

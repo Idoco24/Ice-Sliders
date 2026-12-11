@@ -36,27 +36,30 @@ If you already have the repository on disk, only `uv sync` is needed.
 
 ## Running a Game Demo
 
-The demo is currently configured in [game_engine.py](src/icesliders/game_engine.py).
-
-```powershell
-uv run python src\icesliders\game_engine.py
-```
-
-By default, the script runs the minimax matchup on a 5 x 5 board. The file also contains ready-to-enable modes for:
-
-- Alpha-beta pruning on a 6 x 6 board
-- Base heuristic evaluation on an 8 x 8 board
-- Advanced heuristic evaluation on a 10 x 10 board
-
-To switch modes, uncomment the desired call at the bottom of [game_engine.py](src/icesliders/game_engine.py) and comment out `play_with_minimax()`.
-
-You can also invoke the package entrypoint:
+Run all four demos with no arguments:
 
 ```powershell
 uv run icesliders
 ```
 
-At present, this command prints the package placeholder message.
+Run specific demos by passing one or more named flags:
+
+```powershell
+uv run icesliders --minimax
+uv run icesliders --alphabeta
+uv run icesliders --heuristics
+uv run icesliders --adv-heuristics
+uv run icesliders --minimax --alphabeta --heuristics
+```
+
+Available demos:
+
+- `--minimax`: minimax on a 5 x 5 board
+- `--alphabeta`: alpha-beta pruning on a 6 x 6 board
+- `--heuristics`: base heuristic with depth 6 on an 8 x 8 board
+- `--adv-heuristics`: advanced heuristic with depth 3 on a 10 x 10 board
+
+The demos run in the order the flags are provided. With no arguments, all four demos run.
 
 ## How the Game Works
 

@@ -1,4 +1,7 @@
-from game_state import game_state
+try:
+    from .game_state import game_state
+except ImportError:
+    from game_state import game_state
 
 
 class player_agent:
